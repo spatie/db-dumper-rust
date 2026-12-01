@@ -105,17 +105,12 @@ cargo add spatie-db-dumper
 
 ### Requirements
 
-For dumping MySQL-db's `mysqldump` should be installed.
-
-For dumping MariaDB-db's `mariadb-dump` should be installed.
-
-For dumping PostgreSQL-db's `pg_dump` should be installed.
-
-For dumping SQLite-db's `sqlite3` should be installed.
-
-For dumping MongoDB-db's `mongodump` should be installed.
-
-For compressing dump files, `gzip` and/or `bzip2` should be installed.
+- MySQL: `mysqldump`.
+- MariaDB: `mariadb-dump`.
+- PostgreSQL: `pg_dump`.
+- SQLite: `sqlite3`.
+- MongoDB: `mongodump`.
+- Compression: `gzip` or `bzip2`, when using the corresponding compressor.
 
 Use SQLite 3.33+ for JSON table listings and MongoDB Database Tools 100.3.0+ for protected password configuration. Choose a dump client compatible with your database server. No PHP, `sed` or `tail` installation is needed.
 
@@ -172,7 +167,7 @@ MySql::create()
 # Ok::<(), spatie_db_dumper::Error>(())
 ```
 
-If your application is deployed and you need to change the host (default is 127.0.0.1), you can add the `set_host()`-function:
+Use `set_host()` to change the default host, `localhost`:
 
 ```rust,no_run
 use spatie_db_dumper::{MySql};
@@ -190,13 +185,13 @@ MySql::create()
 # Ok::<(), spatie_db_dumper::Error>(())
 ```
 
-### Handling AUTO_INCREMENT Values in Dumps
+### Table AUTO_INCREMENT counters
 
-When creating a database dump, you might need to control the inclusion of AUTO_INCREMENT values. This can be crucial for avoiding primary key conflicts or for maintaining ID consistency when transferring data across environments.
+MySQL and MariaDB dumps can include an `AUTO_INCREMENT` table counter. Removing that counter does not change row IDs or prevent primary-key conflicts when importing data.
 
-#### Skipping AUTO_INCREMENT Values
+#### Removing table counters
 
-To omit the AUTO_INCREMENT values from the tables in your dump, use the skip_auto_increment method. This is particularly useful to prevent conflicts when importing the dump into another database where those specific AUTO_INCREMENT values might already exist, or when the exact values are not relevant.
+Use `skip_auto_increment()` to remove table counters while leaving inserted values unchanged.
 
 ```rust,no_run
 use spatie_db_dumper::{MySql};

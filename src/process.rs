@@ -26,7 +26,7 @@ pub struct DumpCommand {
     additional_args: Vec<Vec<OsString>>,
     env: Vec<(OsString, OsString)>,
     input: Vec<u8>,
-    credentials: Option<NamedTempFile>,
+    _credentials: Option<NamedTempFile>,
     config: Config,
 }
 
@@ -40,24 +40,20 @@ impl DumpCommand {
             Database::Sqlite => "sqlite3",
             Database::MongoDb => "mongodump",
         };
-        let mut dump = Self {
-            program: config.binary_path.join(binary),
-            args: vec![],
-            additional_args: vec![],
-            env: vec![],
-            input: vec![],
-            credentials: None,
-            config: config.clone(),
-        };
+        let program = config.binary_path.join(binary);
+        let mut additional_args = vec![];
+        let mut env = vec![];
+        let mut input = vec![];
+        let mut credentials = None;
         let mut args: Vec<OsString> = vec![];
         match config.database {
             Database::MySql | Database::MariaDb => {
-                let credentials = mysql_credentials(&config);
-                let file = credential_file(credentials.as_bytes())?;
+                let content = mysql_credentials(&config);
+                let file = credential_file(content.as_bytes())?;
                 let mut arg = OsString::from("--defaults-extra-file=");
                 arg.push(file.path());
                 args.push(arg);
-                dump.credentials = Some(file);
+                credentials = Some(file);
                 for (enabled, arg) in [
                     (!config.create_tables, "--no-create-info"),
                     (!config.include_data, "--no-data"),
@@ -140,7 +136,7 @@ impl DumpCommand {
                             ]
                             .map(Into::into),
                         );
-                        dump.additional_args = vec![data_args, trigger_args];
+                        additional_args = vec![data_args, trigger_args];
                     } else {
                         args = data_args;
                     }
@@ -148,10 +144,9 @@ impl DumpCommand {
             }
             Database::PostgreSql => {
                 let file = credential_file(pg_credentials(&config)?.as_bytes())?;
-                dump.env.push(("PGPASSFILE".into(), file.path().into()));
-                dump.env
-                    .push(("PGDATABASE".into(), config.db_name.clone().into()));
-                dump.credentials = Some(file);
+                env.push(("PGPASSFILE".into(), file.path().into()));
+                env.push(("PGDATABASE".into(), config.db_name.clone().into()));
+                credentials = Some(file);
                 args.extend([
                     "-w".into(),
                     "-U".into(),
@@ -198,7 +193,7 @@ impl DumpCommand {
                     );
                     let file = credential_file(content.as_bytes())?;
                     args.extend(["--config".into(), file.path().into()]);
-                    dump.credentials = Some(file);
+                    credentials = Some(file);
                 }
                 args.extend([
                     "--host".into(),
@@ -224,32 +219,38 @@ impl DumpCommand {
                         .filter(|table| !config.exclude.contains(table))
                         .collect()
                 };
-                let mut input = String::from("BEGIN;\n");
+                let mut commands = String::from("BEGIN;\n");
                 if config.exclude.is_empty() || !tables.is_empty() {
-                    input.push_str(".dump");
+                    commands.push_str(".dump");
                     for table in &tables {
                         if table.contains(['\r', '\n', '\0']) {
                             return Err(invalid(
                                 "SQLite table patterns cannot contain line breaks or NUL",
                             ));
                         }
-                        input.push(' ');
-                        input
+                        commands.push(' ');
+                        commands
                             .push_str(&serde_json::to_string(table).expect("string serialization"));
                     }
-                    input.push('\n');
+                    commands.push('\n');
                 } else {
-                    input.push_str("SELECT 'BEGIN TRANSACTION;';\nSELECT 'COMMIT;';\n");
+                    commands.push_str("SELECT 'BEGIN TRANSACTION;';\nSELECT 'COMMIT;';\n");
                 }
-                dump.input = input.into_bytes();
+                input = commands.into_bytes();
                 config.db_name = std::fs::canonicalize(&config.db_name)?
                     .to_string_lossy()
                     .into_owned();
-                dump.config = config;
             }
         }
-        dump.args = args;
-        Ok(dump)
+        Ok(Self {
+            program,
+            args,
+            additional_args,
+            env,
+            input,
+            _credentials: credentials,
+            config,
+        })
     }
 
     /// The executable, without any shell quoting.

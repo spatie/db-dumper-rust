@@ -98,6 +98,7 @@ impl<T: Into<String>> From<Vec<T>> for Tables {
 /// [`Self::dump_to_file`]. Clones share an immutable compressor.
 /// This type does not implement `Debug`, to avoid logging credentials.
 #[derive(Clone)]
+#[must_use]
 #[expect(
     missing_debug_implementations,
     reason = "Configuration contains credentials"
@@ -153,7 +154,7 @@ impl<D: DatabaseDriver + Default> Default for DbDumper<D> {
 }
 
 impl<D: DatabaseDriver + Default> DbDumper<D> {
-    /// Create a dumper with the PHP package's defaults.
+    /// Create a dumper with the database driver's defaults.
     pub fn create() -> Self {
         Self::with_driver(D::default())
     }

@@ -5,6 +5,28 @@ weight: 5
 
 Builder methods consume and return the dumper. Dumping returns `Result<(), Error>`. Extra options are literal arguments, not shell fragments. See [processes and output safety](processes-and-output.md) for credentials, deadlines and publication guarantees.
 
+## Inspect a command without running it
+
+`get_dump_command()` validates settings and prepares temporary credentials without starting a database client:
+
+```rust
+# use spatie_db_dumper::MySql;
+# fn main() -> Result<(), spatie_db_dumper::Error> {
+let command = MySql::create()
+    .set_db_name("shop")
+    .set_user_name("backup")
+    .get_dump_command()?;
+
+assert_eq!(command.program(), std::path::Path::new("mysqldump"));
+# assert_eq!(command.args().last().unwrap(), "shop");
+# Ok(())
+# }
+```
+
+Keep the command alive while using its credential files. Do not log arguments containing secrets.
+
+## Run a dump
+
 This is the simplest way to create a dump of a MySql db:
 
 ```rust,no_run
@@ -54,7 +76,7 @@ MySql::create()
 # Ok::<(), spatie_db_dumper::Error>(())
 ```
 
-If your application is deployed and you need to change the host (default is 127.0.0.1), you can add the `set_host()`-function:
+Use `set_host()` to change the default host, `localhost`:
 
 ```rust,no_run
 use spatie_db_dumper::{MySql};
@@ -72,13 +94,13 @@ MySql::create()
 # Ok::<(), spatie_db_dumper::Error>(())
 ```
 
-### Handling AUTO_INCREMENT Values in Dumps
+### Table AUTO_INCREMENT counters
 
-When creating a database dump, you might need to control the inclusion of AUTO_INCREMENT values. This can be crucial for avoiding primary key conflicts or for maintaining ID consistency when transferring data across environments.
+MySQL and MariaDB dumps can include an `AUTO_INCREMENT` table counter. Removing that counter does not change row IDs or prevent primary-key conflicts when importing data.
 
-#### Skipping AUTO_INCREMENT Values
+#### Removing table counters
 
-To omit the AUTO_INCREMENT values from the tables in your dump, use the skip_auto_increment method. This is particularly useful to prevent conflicts when importing the dump into another database where those specific AUTO_INCREMENT values might already exist, or when the exact values are not relevant.
+Use `skip_auto_increment()` to remove table counters while leaving inserted values unchanged.
 
 ```rust,no_run
 use spatie_db_dumper::{MySql};

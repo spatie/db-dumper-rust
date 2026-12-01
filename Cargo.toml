@@ -11,7 +11,7 @@ documentation = "https://docs.rs/spatie-db-dumper"
 readme = "README.md"
 keywords = ["database", "backup", "dump", "mysql", "postgresql"]
 categories = ["database"]
-include = ["/src/", "/tests/", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/PARITY.md", "/Cargo.lock"]
+include = ["/src/", "/tests/", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/PARITY.md", "/Cargo.lock"]
 
 [dependencies]
 percent-encoding = "2.3.2"
@@ -26,6 +26,12 @@ wait-timeout = "0.2.1"
 unsafe_code = "forbid"
 missing_docs = "warn"
 missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+return_self_not_must_use = "warn"
+redundant_clone = "warn"
+needless_collect = "warn"
 
 [profile.release]
 lto = "thin"

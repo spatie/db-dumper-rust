@@ -42,5 +42,6 @@ pub enum Error {
 }
 
 #[cfg(doctest)]
-#[doc = include_str!("../docs/usage.md")]
-mod usage {}
+mod guide {
+    include!(concat!(env!("OUT_DIR"), "/documentation.rs"));
+}
