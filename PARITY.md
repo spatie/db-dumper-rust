@@ -1,6 +1,6 @@
 # PHP parity
 
-This port follows the standalone [spatie/db-dumper](https://github.com/spatie/db-dumper) package at commit `bf35e0b286ae458735acfec8e183be18ffaa98d1`. The PHP repository has no Markdown guide tree; its README supplies the documentation's sections, headings, order, prose and matching examples. The guide pages split those sections without changing their order. The root guide is labelled v1; the crate version is 0.1.0.
+This port follows the standalone [spatie/db-dumper](https://github.com/spatie/db-dumper) package at commit `bf35e0b286ae458735acfec8e183be18ffaa98d1`. The PHP repository has no Markdown guide tree; its README supplies the documentation's sections, headings, order, prose and matching examples. The guide pages split those sections without changing their order. The root guide is labelled v1, matching the crate's 1.x release line.
 
 ## Database drivers
 

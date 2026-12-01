@@ -376,7 +376,10 @@ impl<D: DatabaseDriver> DbDumper<D> {
         };
         let mut components = std::collections::BTreeMap::new();
         if let Some(host) = url.host_str().filter(|s| *s != "null") {
-            components.insert("host".to_owned(), decode(host)?);
+            components.insert(
+                "host".to_owned(),
+                decode(host.trim_start_matches('[').trim_end_matches(']'))?,
+            );
         }
         if let Some(port) = url.port() {
             components.insert("port".into(), port.to_string());

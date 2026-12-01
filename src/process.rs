@@ -195,12 +195,19 @@ impl DumpCommand {
                     args.extend(["--config".into(), file.path().into()]);
                     credentials = Some(file);
                 }
-                args.extend([
-                    "--host".into(),
-                    config.host.clone().into(),
-                    "--port".into(),
-                    config.port.to_string().into(),
-                ]);
+                if config.host.parse::<std::net::Ipv6Addr>().is_ok() {
+                    args.extend([
+                        "--host".into(),
+                        format!("[{}]:{}", config.host, config.port).into(),
+                    ]);
+                } else {
+                    args.extend([
+                        "--host".into(),
+                        config.host.clone().into(),
+                        "--port".into(),
+                        config.port.to_string().into(),
+                    ]);
+                }
                 if let Some(collection) = &config.collection {
                     args.extend(["--collection".into(), collection.into()]);
                 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 - 2026-12-01
+
+- Prepare IPv6 database URL hosts in each native client's required format, including MongoDB's combined address and port.
+- Retain prepared-command credential ownership without redundant configuration cloning.
+- Include the full guide doctest suite in the published package.
+
 ## 1.0.2 - 2026-11-30
 
 - Update dependencies to their latest stable versions.

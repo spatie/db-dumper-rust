@@ -410,6 +410,43 @@ fn urls_preserve_zero_decode_components_and_override_only_supplied_settings() {
 }
 
 #[test]
+fn database_urls_prepare_ipv6_hosts_for_each_native_tool() {
+    for (database, scheme) in [
+        (Database::MySql, "mysql"),
+        (Database::MariaDb, "mariadb"),
+        (Database::PostgreSql, "postgres"),
+        (Database::MongoDb, "mongodb"),
+    ] {
+        let dumper = DbDumper::new(database)
+            .set_database_url(format!(
+                "{scheme}://user:password@[2001:db8::7]:5439/database"
+            ))
+            .unwrap();
+        assert_eq!(dumper.get_host(), "2001:db8::7");
+        let command = dumper.get_dump_command().unwrap();
+        let args = strings(&command);
+        match database {
+            Database::MySql | Database::MariaDb => {
+                let path = args[0].strip_prefix("--defaults-extra-file=").unwrap();
+                assert!(
+                    fs::read_to_string(path)
+                        .unwrap()
+                        .contains("host=\"2001:db8::7\"")
+                );
+            }
+            Database::PostgreSql => {
+                assert!(args.iter().any(|arg| arg == "2001:db8::7"));
+            }
+            Database::MongoDb => {
+                assert!(args.iter().any(|arg| arg == "[2001:db8::7]:5439"));
+                assert!(!args.iter().any(|arg| arg == "--port"));
+            }
+            Database::Sqlite => unreachable!(),
+        }
+    }
+}
+
+#[test]
 fn conflicting_and_incomplete_configuration_is_rejected() {
     assert!(MySql::create().get_dump_command().is_err());
     assert!(PostgreSql::create().get_dump_command().is_err());
