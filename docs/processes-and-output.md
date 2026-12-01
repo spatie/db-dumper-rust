@@ -33,6 +33,8 @@ AUTO_INCREMENT removal changes closing table-option lines, not matching INSERT d
 
 Most setters are infallible. Missing settings and conflicts are checked when preparing or executing, so a later setter can resolve a conflict. `set_database_url` returns a `Result`; literal `0` and `false` credentials remain strings. Empty and literal `null` values leave an existing setting unchanged. Invalid ports return an error.
 
+Use brackets around IPv6 hosts in database URLs, for example `postgres://user:password@[::1]:5432/app`. The dumper removes those URI brackets before passing the host to native tools and credential files. `get_host()` returns `::1`; when using `set_host()` directly, pass the address without brackets.
+
 Errors distinguish invalid configuration, invalid database URLs, I/O failures, failed processes, timeouts and empty dumps. Database URLs are omitted from errors because they can contain passwords.
 
 Zero disables timeouts. Dump and compression children share an elapsed-time budget; SQLite exclusion-table preparation has its own timed query. Timed-out direct children are killed and reaped. Independently spawned descendants and local filtering/copying are not interrupted.
