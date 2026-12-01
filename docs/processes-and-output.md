@@ -33,7 +33,7 @@ AUTO_INCREMENT removal changes closing table-option lines, not matching INSERT d
 
 Most setters are infallible. Missing settings and conflicts are checked when preparing or executing, so a later setter can resolve a conflict. `set_database_url` returns a `Result`; literal `0` and `false` credentials remain strings. Empty and literal `null` values leave an existing setting unchanged. Invalid ports return an error.
 
-Use brackets around IPv6 hosts in database URLs, for example `postgres://user:password@[::1]:5432/app`. The dumper removes those URI brackets before passing the host to native tools and credential files. `get_host()` returns `::1`; when using `set_host()` directly, pass the address without brackets.
+Use brackets around IPv6 hosts in database URLs, for example `postgres://user:password@[::1]:5432/app`. `get_host()` returns `::1`; when using `set_host()` directly, pass the address without brackets. MySQL, MariaDB and PostgreSQL receive the unbracketed address. MongoDB receives a combined `--host [::1]:port` argument, as required by its native tools.
 
 Errors distinguish invalid configuration, invalid database URLs, I/O failures, failed processes, timeouts and empty dumps. Database URLs are omitted from errors because they can contain passwords.
 

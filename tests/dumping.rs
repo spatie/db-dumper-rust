@@ -410,7 +410,7 @@ fn urls_preserve_zero_decode_components_and_override_only_supplied_settings() {
 }
 
 #[test]
-fn database_urls_pass_unbracketed_ipv6_hosts_to_native_tools() {
+fn database_urls_prepare_ipv6_hosts_for_each_native_tool() {
     for (database, scheme) in [
         (Database::MySql, "mysql"),
         (Database::MariaDb, "mariadb"),
@@ -434,8 +434,12 @@ fn database_urls_pass_unbracketed_ipv6_hosts_to_native_tools() {
                         .contains("host=\"2001:db8::7\"")
                 );
             }
-            Database::PostgreSql | Database::MongoDb => {
+            Database::PostgreSql => {
                 assert!(args.iter().any(|arg| arg == "2001:db8::7"));
+            }
+            Database::MongoDb => {
+                assert!(args.iter().any(|arg| arg == "[2001:db8::7]:5439"));
+                assert!(!args.iter().any(|arg| arg == "--port"));
             }
             Database::Sqlite => unreachable!(),
         }
